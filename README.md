@@ -122,6 +122,19 @@ bun test             # test suite
 Point the client at the backend with `NEXT_PUBLIC_API_BASE` (default `http://localhost:8000`).
 See `frontend/README.md` for more.
 
+## CI gates
+
+The GitHub Actions workflow at `.github/workflows/ci.yml` keeps the backend as the primary
+offline gate:
+
+- **Backend:** installs `backend` with the `test` extra and runs `pytest -q` from
+  `backend/` with `DATABASE_URL` and `TEST_DATABASE_URL` unset, forcing the SQLite fallback.
+- **Frontend:** after the backend gate passes, uses bun (`bun install`, `bun run typecheck`,
+  `bun test`) for the TypeScript and structure checks documented in the frontend contract.
+
+No API keys, external biology databases, Postgres server, or local agent-run installs are
+required for the CI test path.
+
 ---
 
 ## Database
