@@ -112,6 +112,77 @@ def create_objective(client: TestClient, payload: dict[str, Any] | None = None) 
     return response.json()
 
 
+def generated_content_signature(round_detail: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "evidence": [
+            {
+                key: entry[key]
+                for key in (
+                    "step",
+                    "claim",
+                    "source",
+                    "species",
+                    "cell_line",
+                    "assay",
+                    "dataset",
+                    "confidence",
+                    "contradiction",
+                    "provenance_link",
+                )
+            }
+            for entry in round_detail["evidence"]
+        ],
+        "hypotheses": [
+            {
+                key: hypothesis[key]
+                for key in (
+                    "text",
+                    "mechanism_sketch",
+                    "expected_readout",
+                    "validation_path",
+                    "falsifier",
+                    "novelty",
+                    "plausibility",
+                    "testability",
+                    "confounder_risk",
+                    "cost",
+                    "rank_score",
+                    "rank",
+                    "reject_reason",
+                    "uncertainty_note",
+                )
+            }
+            for hypothesis in round_detail["hypotheses"]
+        ],
+        "plans": [
+            {
+                key: plan[key]
+                for key in (
+                    "readout",
+                    "control",
+                    "method",
+                    "success_threshold",
+                    "failure_threshold",
+                )
+            }
+            for plan in round_detail["plans"]
+        ],
+        "analysis": [
+            {
+                key: result[key]
+                for key in (
+                    "verdict",
+                    "interpretation",
+                    "failure_reason",
+                    "revised_hypothesis",
+                    "next_round_rule",
+                )
+            }
+            for result in round_detail["analysis"]
+        ],
+    }
+
+
 def test_healthz_and_cors_preflight_are_available(client: TestClient):
     response = client.get("/healthz")
 
@@ -265,6 +336,21 @@ def test_run_round_and_query_round_outputs_through_api(client: TestClient):
             "cost",
         )
     )
+
+
+def test_identical_objectives_return_same_generated_api_content(client: TestClient):
+    first_objective = create_objective(client)
+    second_objective = create_objective(client)
+
+    first_round = client.post(f"/api/objectives/{first_objective['id']}/rounds").json()
+    second_round_response = client.post(f"/api/objectives/{second_objective['id']}/rounds")
+
+    assert second_round_response.status_code == 201
+    second_round = second_round_response.json()
+    assert first_round["id"] != second_round["id"]
+    assert first_round["objective_id"] != second_round["objective_id"]
+    assert first_round["index"] == second_round["index"] == 1
+    assert generated_content_signature(first_round) == generated_content_signature(second_round)
 
 
 def test_run_next_round_keeps_history_isolated_and_changes_closed_loop_outputs(
