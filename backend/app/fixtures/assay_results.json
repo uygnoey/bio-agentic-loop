@@ -1,0 +1,205 @@
+{
+  "default": {
+    "verdict": "needs_more",
+    "interpretation": "Fixture result is inconclusive and should feed a narrower next-round candidate set.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Prefer hypotheses with a more direct fixture readout and explicit artifact control."
+  },
+  "stress_mito_qc": {
+    "verdict": "refuted",
+    "interpretation": "The fixture membrane-potential variance did not lead reporter activation.",
+    "failure_reason": "Temporal lead was absent in the fixed assay result.",
+    "revised_hypothesis": "Replace bulk mitochondrial timing with cell-state or assay-cadence alternatives.",
+    "next_round_rule": "Do not repeat the bulk mitochondrial lead-time explanation; test single-cell heterogeneity or cadence artifact first."
+  },
+  "stress_redox_buffer": {
+    "verdict": "needs_more",
+    "interpretation": "Baseline buffer proxy separated only one fixture bin and did not fully explain timing.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Retain threshold-style hypotheses but require an orthogonal timing control."
+  },
+  "stress_adaptation_switch": {
+    "verdict": "partially_supported",
+    "interpretation": "Second-pulse attenuation appeared in threshold-crossing wells but with borderline effect size.",
+    "failure_reason": null,
+    "revised_hypothesis": "Focus on attenuation only after strong first-pulse activation.",
+    "next_round_rule": "Prioritize hypotheses that explain threshold-conditioned recovery."
+  },
+  "stress_literature_common": {
+    "verdict": "refuted",
+    "interpretation": "Single-marker regression left structured timing residuals.",
+    "failure_reason": "High-literature marker did not explain fixture timing.",
+    "revised_hypothesis": null,
+    "next_round_rule": "Avoid single common-marker explanations without timing controls."
+  },
+  "stress_context_gate": {
+    "verdict": "needs_more",
+    "interpretation": "Cross-context threshold separation was detectable but sensitive to normalization.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Require a shared reference-well normalization control."
+  },
+  "stress_single_cell_gate": {
+    "verdict": "supported",
+    "interpretation": "Single-cell reporter activation was bimodal before the bulk reporter peak in the fixture.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Next round can refine single-cell state features instead of bulk timing."
+  },
+  "stress_assay_artifact_check": {
+    "verdict": "needs_more",
+    "interpretation": "Higher-cadence sampling reduced but did not remove the apparent pulse.",
+    "failure_reason": null,
+    "revised_hypothesis": "Treat cadence as a partial confounder rather than the whole explanation.",
+    "next_round_rule": "Combine cadence checks with cell-state hypotheses."
+  },
+  "organoid_barrier_first": {
+    "verdict": "refuted",
+    "interpretation": "The morphology compactness shift was not consistently preceded by barrier-proxy loss.",
+    "failure_reason": "Lead-lag direction failed in the fixed fixture result.",
+    "revised_hypothesis": "Test morphology texture or edge-region alternatives before barrier-first explanations.",
+    "next_round_rule": "Do not repeat barrier-proxy-first explanations; prioritize image-derived heterogeneity or edge-region readouts."
+  },
+  "organoid_batch_artifact": {
+    "verdict": "needs_more",
+    "interpretation": "Batch terms reduced part of the signal but did not eliminate the morphology effect.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Keep batch controls in all organoid hypotheses."
+  },
+  "organoid_repair_state": {
+    "verdict": "partially_supported",
+    "interpretation": "Intermediate morphology bins showed modest later viability recovery.",
+    "failure_reason": null,
+    "revised_hypothesis": "Limit repair-state claims to intermediate morphology bins.",
+    "next_round_rule": "Focus next candidates on spatial or texture features that define the intermediate state."
+  },
+  "organoid_common_marker": {
+    "verdict": "refuted",
+    "interpretation": "Single-marker prediction left barrier and morphology residual structure.",
+    "failure_reason": "Common marker did not explain multi-assay fixture outputs.",
+    "revised_hypothesis": null,
+    "next_round_rule": "Avoid single-marker organoid explanations without separate morphology controls."
+  },
+  "organoid_shape_subtype": {
+    "verdict": "needs_more",
+    "interpretation": "Baseline morphology clusters separated some barrier trajectories but not all batches.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Add batch-stratified morphology features."
+  },
+  "organoid_local_texture": {
+    "verdict": "supported",
+    "interpretation": "Texture features improved early prediction over global compactness in the fixture.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Refine texture features and keep batch controls."
+  },
+  "organoid_edge_viability": {
+    "verdict": "needs_more",
+    "interpretation": "Edge-region signal led core signal in some but not all fixture wells.",
+    "failure_reason": null,
+    "revised_hypothesis": "Restrict edge-region hypothesis to wells with stable segmentation.",
+    "next_round_rule": "Require segmentation quality control for edge-region hypotheses."
+  },
+  "immune_two_step_gate": {
+    "verdict": "refuted",
+    "interpretation": "The two-gate fixture model did not improve held-out cytokine-proxy prediction enough.",
+    "failure_reason": "Two-gate predictor gain missed the success threshold.",
+    "revised_hypothesis": "Test pulse-width and readout-saturation alternatives before adding more gates.",
+    "next_round_rule": "Do not repeat the two-step gate; prioritize activation pulse width or saturation checks."
+  },
+  "immune_donor_context": {
+    "verdict": "needs_more",
+    "interpretation": "Baseline context bins separated amplitude in part of the donor panel.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Require donor-context label shuffling in the next round."
+  },
+  "immune_feedback_dampening": {
+    "verdict": "partially_supported",
+    "interpretation": "Dampening proxy was enriched in high-marker/low-cytokine fixture wells.",
+    "failure_reason": null,
+    "revised_hypothesis": "Narrow feedback dampening to high-marker/low-cytokine contexts.",
+    "next_round_rule": "Compare dampening against readout saturation before accepting feedback explanations."
+  },
+  "immune_marker_only": {
+    "verdict": "refuted",
+    "interpretation": "Single-marker prediction left context and timing residuals.",
+    "failure_reason": "High-literature marker did not explain fixture cytokine-proxy variation.",
+    "revised_hypothesis": null,
+    "next_round_rule": "Avoid marker-only immune hypotheses without context controls."
+  },
+  "immune_species_gate": {
+    "verdict": "needs_more",
+    "interpretation": "Species-context threshold separation was normalization-sensitive.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Require shared reference wells for cross-context immune hypotheses."
+  },
+  "immune_pulse_width": {
+    "verdict": "supported",
+    "interpretation": "Activation pulse width improved held-out cytokine-proxy prediction in the fixture.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Refine pulse-width features before adding new gates."
+  },
+  "immune_readout_saturation": {
+    "verdict": "needs_more",
+    "interpretation": "Expanded-range readout restored some high-activation amplitude separation.",
+    "failure_reason": null,
+    "revised_hypothesis": "Treat saturation as a partial confounder.",
+    "next_round_rule": "Pair saturation checks with pulse-width hypotheses."
+  },
+  "default_temporal_gate": {
+    "verdict": "refuted",
+    "interpretation": "Timing did not improve endpoint prediction over peak amplitude in the default fixture.",
+    "failure_reason": "Predictive gain missed the fixture threshold.",
+    "revised_hypothesis": "Use context split or measurement-noise alternatives.",
+    "next_round_rule": "Do not repeat temporal-gate-only explanations; test context split, sampling, or subpopulation alternatives."
+  },
+  "default_context_split": {
+    "verdict": "needs_more",
+    "interpretation": "Context-specific thresholds improved fit but not beyond the full success threshold.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Retain context controls in the next round."
+  },
+  "default_endpoint_noise": {
+    "verdict": "partially_supported",
+    "interpretation": "Replicate aggregation improved the early-signal association.",
+    "failure_reason": null,
+    "revised_hypothesis": "Focus on endpoint-noise control before mechanism-like alternatives.",
+    "next_round_rule": "Prefer hypotheses with replicate endpoint controls."
+  },
+  "default_common_marker": {
+    "verdict": "refuted",
+    "interpretation": "Single-marker prediction left timing and context residuals.",
+    "failure_reason": "Common marker failed to explain the default fixture outputs.",
+    "revised_hypothesis": null,
+    "next_round_rule": "Avoid single-marker fallback explanations."
+  },
+  "default_secondary_state": {
+    "verdict": "needs_more",
+    "interpretation": "Latent-state proxy separated endpoint response in one context only.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Require context-stratified latent-state checks."
+  },
+  "default_sampling_alias": {
+    "verdict": "needs_more",
+    "interpretation": "Higher cadence reduced the early-signal edge but did not remove it.",
+    "failure_reason": null,
+    "revised_hypothesis": "Treat sampling cadence as a partial confounder.",
+    "next_round_rule": "Combine cadence checks with subpopulation hypotheses."
+  },
+  "default_subpopulation": {
+    "verdict": "supported",
+    "interpretation": "Subpopulation signal led the bulk endpoint by one fixture interval.",
+    "failure_reason": null,
+    "revised_hypothesis": null,
+    "next_round_rule": "Refine subpopulation readouts in the next fixture round."
+  }
+}

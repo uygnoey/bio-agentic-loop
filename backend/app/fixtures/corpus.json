@@ -1,0 +1,792 @@
+{
+  "profiles": [
+    {
+      "key": "stress-response",
+      "match_terms": [
+        "oxidative",
+        "stress",
+        "mitochondrial",
+        "ros",
+        "redox"
+      ],
+      "evidence": [
+        {
+          "claim": "Fixture stress assay S1 separates early reporter activation from later viability loss.",
+          "source": "fixture-corpus:stress:S1",
+          "species": "human",
+          "cell_line": "fixture-epithelial-A",
+          "assay": "time-course reporter",
+          "dataset": "stress-fixture-v1",
+          "confidence": 0.86,
+          "provenance_link": "fixture://stress/S1"
+        },
+        {
+          "claim": "Fixture stress assay S2 shows mitochondrial membrane-potential shift before bulk transcript changes.",
+          "source": "fixture-corpus:stress:S2",
+          "species": "human",
+          "cell_line": "fixture-epithelial-A",
+          "assay": "live-cell imaging",
+          "dataset": "stress-fixture-v1",
+          "confidence": 0.81,
+          "provenance_link": "fixture://stress/S2"
+        },
+        {
+          "claim": "Fixture stress assay S3 reports a weaker response in a mouse-derived control context.",
+          "source": "fixture-corpus:stress:S3",
+          "species": "mouse",
+          "cell_line": "fixture-control-M",
+          "assay": "endpoint reporter",
+          "dataset": "stress-fixture-v1",
+          "confidence": 0.62,
+          "contradiction": "The same reporter shift is not equally strong across species contexts.",
+          "provenance_link": "fixture://stress/S3"
+        }
+      ],
+      "hypotheses": [
+        {
+          "key": "stress_mito_qc",
+          "text": "Transient mitochondrial quality-control gating explains the early stress reporter pulse.",
+          "mechanism_sketch": "A short-lived mitochondrial state change precedes broader transcriptional adaptation.",
+          "expected_readout": "Membrane-potential variance increases before the reporter peak.",
+          "validation_path": "Compare live imaging and reporter timing in matched fixture wells.",
+          "falsifier": "Falsified if membrane-potential variance does not precede reporter activation.",
+          "novelty": 0.78,
+          "plausibility": 0.78,
+          "testability": 0.93,
+          "confounder_risk": 0.22,
+          "cost": 0.25,
+          "literature_count": 34,
+          "uncertainty_note": "Fixture-only candidate; not biological evidence.",
+          "plan": {
+            "readout": "Time delta between membrane-potential variance and reporter activation",
+            "control": "Vehicle fixture wells with matched imaging cadence",
+            "method": "Live-cell imaging plus reporter quantification",
+            "success_threshold": "Variance peak occurs at least one fixture interval before reporter peak",
+            "failure_threshold": "Reporter peak occurs first or no temporal separation is detected"
+          }
+        },
+        {
+          "key": "stress_redox_buffer",
+          "text": "A redox-buffer reserve sets the response threshold for the stress reporter.",
+          "mechanism_sketch": "Cells with higher buffer reserve delay reporter activation until reserve is depleted.",
+          "expected_readout": "Reporter onset tracks fixture buffer depletion rather than stimulus duration alone.",
+          "validation_path": "Bin wells by baseline buffer proxy and compare reporter onset.",
+          "falsifier": "Falsified if baseline buffer proxy has no association with reporter onset.",
+          "novelty": 0.85,
+          "plausibility": 0.7,
+          "testability": 0.82,
+          "confounder_risk": 0.35,
+          "cost": 0.4,
+          "literature_count": 18,
+          "uncertainty_note": "Needs fixture-specific threshold tuning.",
+          "plan": {
+            "readout": "Reporter-onset distribution stratified by baseline buffer proxy",
+            "control": "Permutation of baseline labels across fixture wells",
+            "method": "Stratified reporter time-course analysis",
+            "success_threshold": "High and low proxy bins separate by at least two fixture time bins",
+            "failure_threshold": "Bins overlap within one fixture time bin"
+          }
+        },
+        {
+          "key": "stress_adaptation_switch",
+          "text": "A reversible adaptation switch accounts for recovery after the early reporter pulse.",
+          "mechanism_sketch": "Reporter activation triggers a compensatory state that reduces later signal amplitude.",
+          "expected_readout": "Second-pulse response is attenuated only after the first pulse crosses threshold.",
+          "validation_path": "Run paired pulse fixture assays with thresholded first-pulse bins.",
+          "falsifier": "Falsified if second-pulse attenuation is independent of first-pulse threshold crossing.",
+          "novelty": 0.68,
+          "plausibility": 0.82,
+          "testability": 0.88,
+          "confounder_risk": 0.18,
+          "cost": 0.36,
+          "literature_count": 52,
+          "uncertainty_note": "May be confounded by general viability drift.",
+          "plan": {
+            "readout": "Second-pulse reporter amplitude conditioned on first-pulse threshold",
+            "control": "Single-pulse fixture wells matched for total assay duration",
+            "method": "Paired pulse reporter assay",
+            "success_threshold": "Threshold-crossing wells show at least 20 percent attenuation",
+            "failure_threshold": "No attenuation difference between threshold bins"
+          }
+        },
+        {
+          "key": "stress_literature_common",
+          "text": "A broad canonical stress marker alone explains the full fixture pattern.",
+          "mechanism_sketch": "A single well-known stress marker drives both early and late outputs.",
+          "expected_readout": "Marker abundance alone predicts every reporter and viability measurement.",
+          "validation_path": "Regress fixture outputs on the single marker proxy.",
+          "falsifier": "Falsified if timing or viability residuals remain after marker adjustment.",
+          "novelty": 0.38,
+          "plausibility": 0.9,
+          "testability": 0.45,
+          "confounder_risk": 0.52,
+          "cost": 0.28,
+          "literature_count": 1400,
+          "uncertainty_note": "High fixture literature count is intentionally not a rank-score term.",
+          "plan": {
+            "readout": "Residual variance after single-marker regression",
+            "control": "Null model with assay batch covariates only",
+            "method": "Fixture regression analysis",
+            "success_threshold": "Single marker explains at least 80 percent of output variance",
+            "failure_threshold": "Residual timing structure remains above fixture noise"
+          }
+        },
+        {
+          "key": "stress_context_gate",
+          "text": "Species-context gating explains the weaker mouse control response.",
+          "mechanism_sketch": "The reporter gate differs between fixture species contexts and changes sensitivity.",
+          "expected_readout": "Human and mouse fixture lines diverge in reporter threshold but not baseline viability.",
+          "validation_path": "Compare threshold curves across matched species-context fixture lines.",
+          "falsifier": "Falsified if threshold curves overlap after baseline normalization.",
+          "novelty": 0.74,
+          "plausibility": 0.63,
+          "testability": 0.75,
+          "confounder_risk": 0.4,
+          "cost": 0.6,
+          "literature_count": 12,
+          "uncertainty_note": "Depends on quality of cross-context normalization.",
+          "plan": {
+            "readout": "Normalized reporter threshold curve by species context",
+            "control": "Shared assay plate reference wells",
+            "method": "Cross-context dose-response fixture comparison",
+            "success_threshold": "Threshold shift persists after baseline normalization",
+            "failure_threshold": "Normalized curves overlap within fixture confidence bands"
+          }
+        }
+      ],
+      "recovery_hypotheses": [
+        {
+          "key": "stress_single_cell_gate",
+          "text": "Single-cell state heterogeneity, not bulk mitochondrial timing, explains the reporter pulse.",
+          "mechanism_sketch": "A minority state crosses the reporter threshold early while bulk readouts lag.",
+          "expected_readout": "Cell-level reporter activation is bimodal before bulk signal changes.",
+          "validation_path": "Run single-cell reporter quantification on the same fixture time bins.",
+          "falsifier": "Falsified if reporter activation is unimodal at the cell level.",
+          "novelty": 0.9,
+          "plausibility": 0.7,
+          "testability": 0.9,
+          "confounder_risk": 0.25,
+          "cost": 0.2,
+          "literature_count": 9,
+          "uncertainty_note": "Recovery candidate generated from prior round failure context.",
+          "plan": {
+            "readout": "Single-cell reporter activation modality over early time bins",
+            "control": "Shuffled cell labels within fixture wells",
+            "method": "Single-cell image segmentation and reporter quantification",
+            "success_threshold": "Bimodal activation appears before bulk reporter peak",
+            "failure_threshold": "Only unimodal activation is observed"
+          }
+        },
+        {
+          "key": "stress_assay_artifact_check",
+          "text": "An assay-timing artifact explains the apparent early reporter pulse.",
+          "mechanism_sketch": "Measurement cadence aliases a gradual response into an early pulse.",
+          "expected_readout": "Higher-cadence fixture sampling removes the apparent pulse shape.",
+          "validation_path": "Repeat fixture analysis at doubled sampling cadence.",
+          "falsifier": "Falsified if the pulse remains at higher sampling cadence.",
+          "novelty": 0.72,
+          "plausibility": 0.58,
+          "testability": 0.94,
+          "confounder_risk": 0.18,
+          "cost": 0.22,
+          "literature_count": 4,
+          "uncertainty_note": "Recovery candidate tests measurement artifact before biology-like interpretation.",
+          "plan": {
+            "readout": "Reporter pulse shape under doubled sampling cadence",
+            "control": "Original cadence replayed from the high-cadence fixture data",
+            "method": "Cadence sensitivity analysis",
+            "success_threshold": "Pulse disappears in high-cadence data but returns after downsampling",
+            "failure_threshold": "Pulse remains unchanged at high cadence"
+          }
+        }
+      ]
+    },
+    {
+      "key": "organoid-toxicity",
+      "match_terms": [
+        "organoid",
+        "toxicity",
+        "viability",
+        "barrier",
+        "morphology"
+      ],
+      "evidence": [
+        {
+          "claim": "Fixture organoid assay O1 shows morphology change before viability decline.",
+          "source": "fixture-corpus:organoid:O1",
+          "species": "human",
+          "cell_line": "fixture-organoid-H",
+          "assay": "morphology imaging",
+          "dataset": "organoid-fixture-v1",
+          "confidence": 0.84,
+          "provenance_link": "fixture://organoid/O1"
+        },
+        {
+          "claim": "Fixture organoid assay O2 reports barrier proxy loss in a subset of wells.",
+          "source": "fixture-corpus:organoid:O2",
+          "species": "human",
+          "cell_line": "fixture-organoid-H",
+          "assay": "barrier proxy",
+          "dataset": "organoid-fixture-v1",
+          "confidence": 0.77,
+          "provenance_link": "fixture://organoid/O2"
+        },
+        {
+          "claim": "Fixture organoid assay O3 shows batch-specific baseline morphology drift.",
+          "source": "fixture-corpus:organoid:O3",
+          "species": "human",
+          "cell_line": "fixture-organoid-H",
+          "assay": "batch QC",
+          "dataset": "organoid-fixture-v1",
+          "confidence": 0.66,
+          "contradiction": "Batch drift can mimic a weak morphology effect.",
+          "provenance_link": "fixture://organoid/O3"
+        }
+      ],
+      "hypotheses": [
+        {
+          "key": "organoid_barrier_first",
+          "text": "Barrier-proxy disruption precedes and predicts organoid morphology collapse.",
+          "mechanism_sketch": "A barrier-state change creates later morphology and viability shifts.",
+          "expected_readout": "Barrier proxy drops before morphology compactness changes.",
+          "validation_path": "Align barrier and morphology time courses in matched fixture wells.",
+          "falsifier": "Falsified if morphology changes before or independently of barrier proxy loss.",
+          "novelty": 0.8,
+          "plausibility": 0.78,
+          "testability": 0.91,
+          "confounder_risk": 0.24,
+          "cost": 0.32,
+          "literature_count": 21,
+          "uncertainty_note": "Fixture candidate, not an organoid biology conclusion.",
+          "plan": {
+            "readout": "Lead-lag relation between barrier proxy and compactness",
+            "control": "Batch-matched stable organoids",
+            "method": "Matched time-course image and barrier-proxy analysis",
+            "success_threshold": "Barrier proxy leads compactness loss by at least one time bin",
+            "failure_threshold": "No lead-lag relation or morphology leads barrier proxy"
+          }
+        },
+        {
+          "key": "organoid_batch_artifact",
+          "text": "Batch-level baseline drift explains the apparent organoid toxicity pattern.",
+          "mechanism_sketch": "Plate or batch state creates morphology drift unrelated to candidate response.",
+          "expected_readout": "Batch covariates absorb the morphology signal.",
+          "validation_path": "Fit batch-adjusted fixture models before candidate ranking.",
+          "falsifier": "Falsified if morphology change remains after batch adjustment.",
+          "novelty": 0.76,
+          "plausibility": 0.68,
+          "testability": 0.95,
+          "confounder_risk": 0.2,
+          "cost": 0.18,
+          "literature_count": 7,
+          "uncertainty_note": "Tests a fixture artifact before mechanism claims.",
+          "plan": {
+            "readout": "Residual morphology shift after batch adjustment",
+            "control": "Batch-only null model",
+            "method": "Batch-adjusted fixture regression",
+            "success_threshold": "Batch terms reduce effect below fixture detection threshold",
+            "failure_threshold": "Effect persists after batch terms are included"
+          }
+        },
+        {
+          "key": "organoid_repair_state",
+          "text": "A transient repair-like state creates delayed viability recovery.",
+          "mechanism_sketch": "Organoids enter a recoverable state after early morphology stress.",
+          "expected_readout": "Viability recovers in wells with intermediate early morphology scores.",
+          "validation_path": "Track morphology bins against later viability fixture readouts.",
+          "falsifier": "Falsified if intermediate morphology bins do not recover more than severe bins.",
+          "novelty": 0.72,
+          "plausibility": 0.75,
+          "testability": 0.82,
+          "confounder_risk": 0.31,
+          "cost": 0.36,
+          "literature_count": 26,
+          "uncertainty_note": "Recovery wording is descriptive for the fixture only.",
+          "plan": {
+            "readout": "Later viability by early morphology severity bin",
+            "control": "Baseline morphology matched wells",
+            "method": "Longitudinal fixture binning analysis",
+            "success_threshold": "Intermediate bins recover at least 15 percent more than severe bins",
+            "failure_threshold": "Recovery is monotonic or absent across bins"
+          }
+        },
+        {
+          "key": "organoid_common_marker",
+          "text": "A common viability marker alone explains morphology, barrier, and endpoint changes.",
+          "mechanism_sketch": "One high-frequency fixture marker accounts for all observed outputs.",
+          "expected_readout": "The marker predicts all three assay families without residual structure.",
+          "validation_path": "Use the marker as a single predictor across fixture outputs.",
+          "falsifier": "Falsified if barrier or morphology residuals remain structured.",
+          "novelty": 0.34,
+          "plausibility": 0.88,
+          "testability": 0.48,
+          "confounder_risk": 0.54,
+          "cost": 0.22,
+          "literature_count": 950,
+          "uncertainty_note": "High literature count is excluded from ranking by design.",
+          "plan": {
+            "readout": "Residual structure after single-marker prediction",
+            "control": "Assay-family null model",
+            "method": "Cross-output fixture regression",
+            "success_threshold": "Single marker explains all output families above threshold",
+            "failure_threshold": "Any output family retains structured residuals"
+          }
+        },
+        {
+          "key": "organoid_shape_subtype",
+          "text": "Two morphology subtypes create distinct barrier-readout trajectories.",
+          "mechanism_sketch": "Baseline morphology subtype changes how barrier proxy evolves.",
+          "expected_readout": "Subtype labels separate barrier trajectories before endpoint viability.",
+          "validation_path": "Cluster baseline morphology and compare barrier trajectories.",
+          "falsifier": "Falsified if baseline morphology clusters do not separate barrier trajectories.",
+          "novelty": 0.83,
+          "plausibility": 0.61,
+          "testability": 0.77,
+          "confounder_risk": 0.38,
+          "cost": 0.42,
+          "literature_count": 11,
+          "uncertainty_note": "Subtype labels are fixture-derived and not external classes.",
+          "plan": {
+            "readout": "Barrier trajectory separation by baseline morphology cluster",
+            "control": "Randomized cluster assignment",
+            "method": "Unsupervised morphology clustering plus trajectory test",
+            "success_threshold": "Clusters separate barrier trajectories beyond randomized baseline",
+            "failure_threshold": "Cluster trajectories overlap within confidence bands"
+          }
+        }
+      ],
+      "recovery_hypotheses": [
+        {
+          "key": "organoid_local_texture",
+          "text": "Local texture heterogeneity predicts fixture organoid response better than global shape.",
+          "mechanism_sketch": "Local texture features detect state changes hidden by global compactness.",
+          "expected_readout": "Texture metrics shift before global shape metrics.",
+          "validation_path": "Compare texture and global shape lead times in fixture images.",
+          "falsifier": "Falsified if texture metrics do not lead or improve prediction.",
+          "novelty": 0.88,
+          "plausibility": 0.67,
+          "testability": 0.88,
+          "confounder_risk": 0.28,
+          "cost": 0.28,
+          "literature_count": 6,
+          "uncertainty_note": "Recovery candidate after prior round rule.",
+          "plan": {
+            "readout": "Texture-feature lead time over global compactness",
+            "control": "Global-shape-only model",
+            "method": "Fixture image feature comparison",
+            "success_threshold": "Texture model improves early prediction by at least 10 percent",
+            "failure_threshold": "Texture adds no predictive value over global shape"
+          }
+        },
+        {
+          "key": "organoid_edge_viability",
+          "text": "Edge-region viability explains barrier-proxy changes before whole-organoid endpoints.",
+          "mechanism_sketch": "Boundary regions shift first and drive barrier-proxy readouts.",
+          "expected_readout": "Edge-region signal changes before whole-organoid viability.",
+          "validation_path": "Segment fixture organoids into edge and core regions.",
+          "falsifier": "Falsified if edge and core signals change together.",
+          "novelty": 0.81,
+          "plausibility": 0.69,
+          "testability": 0.87,
+          "confounder_risk": 0.3,
+          "cost": 0.34,
+          "literature_count": 8,
+          "uncertainty_note": "Fixture-only spatial hypothesis.",
+          "plan": {
+            "readout": "Edge-versus-core signal lead time",
+            "control": "Randomized region masks with preserved area",
+            "method": "Regional segmentation and time-course analysis",
+            "success_threshold": "Edge region leads core by at least one fixture interval",
+            "failure_threshold": "Edge and core shifts are synchronous"
+          }
+        }
+      ]
+    },
+    {
+      "key": "immune-signaling",
+      "match_terms": [
+        "immune",
+        "cytokine",
+        "signaling",
+        "activation",
+        "macrophage"
+      ],
+      "evidence": [
+        {
+          "claim": "Fixture immune assay I1 shows an early activation marker pulse followed by a cytokine proxy.",
+          "source": "fixture-corpus:immune:I1",
+          "species": "human",
+          "cell_line": "fixture-immune-H",
+          "assay": "activation reporter",
+          "dataset": "immune-fixture-v1",
+          "confidence": 0.83,
+          "provenance_link": "fixture://immune/I1"
+        },
+        {
+          "claim": "Fixture immune assay I2 indicates donor-context variability in cytokine-proxy amplitude.",
+          "source": "fixture-corpus:immune:I2",
+          "species": "human",
+          "cell_line": "fixture-donor-panel",
+          "assay": "cytokine proxy",
+          "dataset": "immune-fixture-v1",
+          "confidence": 0.79,
+          "provenance_link": "fixture://immune/I2"
+        },
+        {
+          "claim": "Fixture immune assay I3 shows one activation proxy can be high without the cytokine proxy.",
+          "source": "fixture-corpus:immune:I3",
+          "species": "mouse",
+          "cell_line": "fixture-immune-M",
+          "assay": "activation reporter",
+          "dataset": "immune-fixture-v1",
+          "confidence": 0.64,
+          "contradiction": "Activation proxy alone is insufficient in the mouse context.",
+          "provenance_link": "fixture://immune/I3"
+        }
+      ],
+      "hypotheses": [
+        {
+          "key": "immune_two_step_gate",
+          "text": "A two-step activation gate explains the delay between marker pulse and cytokine proxy.",
+          "mechanism_sketch": "Early marker activation is necessary but a second gate controls cytokine-proxy output.",
+          "expected_readout": "Cytokine proxy appears only when both early marker and second gate proxy cross threshold.",
+          "validation_path": "Model cytokine proxy with one-gate versus two-gate fixture predictors.",
+          "falsifier": "Falsified if one early marker predicts cytokine proxy as well as the two-gate model.",
+          "novelty": 0.79,
+          "plausibility": 0.76,
+          "testability": 0.92,
+          "confounder_risk": 0.23,
+          "cost": 0.27,
+          "literature_count": 42,
+          "uncertainty_note": "Fixture pattern only; no immune pathway assertion.",
+          "plan": {
+            "readout": "Two-gate model improvement over one-gate model",
+            "control": "One-gate early marker model",
+            "method": "Fixture predictor comparison",
+            "success_threshold": "Two-gate model improves held-out fit by at least 15 percent",
+            "failure_threshold": "One-gate model performs within fixture noise of two-gate model"
+          }
+        },
+        {
+          "key": "immune_donor_context",
+          "text": "Donor-context baseline state sets cytokine-proxy amplitude after activation.",
+          "mechanism_sketch": "Baseline state modifies response amplitude without changing marker timing.",
+          "expected_readout": "Baseline context bins separate cytokine amplitude but not early marker timing.",
+          "validation_path": "Stratify fixture donor contexts by baseline state proxy.",
+          "falsifier": "Falsified if baseline state bins do not separate cytokine-proxy amplitude.",
+          "novelty": 0.82,
+          "plausibility": 0.72,
+          "testability": 0.84,
+          "confounder_risk": 0.34,
+          "cost": 0.31,
+          "literature_count": 16,
+          "uncertainty_note": "Donor labels are fixture labels only.",
+          "plan": {
+            "readout": "Cytokine-proxy amplitude by baseline state bin",
+            "control": "Shuffled donor-context labels",
+            "method": "Stratified fixture response analysis",
+            "success_threshold": "Amplitude bins differ while timing remains matched",
+            "failure_threshold": "Amplitude does not separate by baseline bin"
+          }
+        },
+        {
+          "key": "immune_feedback_dampening",
+          "text": "A feedback dampening state explains high activation without cytokine-proxy output.",
+          "mechanism_sketch": "A dampening state limits downstream output after activation marker rise.",
+          "expected_readout": "High activation with low cytokine proxy aligns with dampening-state proxy.",
+          "validation_path": "Compare dampening proxy in high-marker/low-cytokine fixture wells.",
+          "falsifier": "Falsified if dampening proxy is not enriched in high-marker/low-cytokine wells.",
+          "novelty": 0.73,
+          "plausibility": 0.8,
+          "testability": 0.86,
+          "confounder_risk": 0.26,
+          "cost": 0.35,
+          "literature_count": 39,
+          "uncertainty_note": "May overlap with assay saturation.",
+          "plan": {
+            "readout": "Dampening proxy enrichment in high-marker/low-cytokine wells",
+            "control": "High-marker/high-cytokine matched wells",
+            "method": "Fixture subgroup enrichment analysis",
+            "success_threshold": "Dampening proxy enrichment exceeds matched control by 20 percent",
+            "failure_threshold": "No enrichment over matched control"
+          }
+        },
+        {
+          "key": "immune_marker_only",
+          "text": "A single canonical activation marker explains all cytokine-proxy variation.",
+          "mechanism_sketch": "One common activation marker directly drives every downstream fixture output.",
+          "expected_readout": "The marker alone predicts cytokine amplitude across contexts.",
+          "validation_path": "Fit a single-marker predictor across all fixture contexts.",
+          "falsifier": "Falsified if context or timing residuals remain after marker adjustment.",
+          "novelty": 0.36,
+          "plausibility": 0.89,
+          "testability": 0.46,
+          "confounder_risk": 0.5,
+          "cost": 0.2,
+          "literature_count": 1250,
+          "uncertainty_note": "High literature count is not a direct ranking input.",
+          "plan": {
+            "readout": "Residual cytokine-proxy variance after single-marker prediction",
+            "control": "Context-aware fixture null model",
+            "method": "Single-marker fixture regression",
+            "success_threshold": "Single marker leaves no structured residuals",
+            "failure_threshold": "Context or timing residuals remain above fixture noise"
+          }
+        },
+        {
+          "key": "immune_species_gate",
+          "text": "Species-context gating explains activation-marker mismatch across fixture contexts.",
+          "mechanism_sketch": "Human and mouse fixture contexts use different thresholds for downstream output.",
+          "expected_readout": "Threshold curves differ by species context after baseline normalization.",
+          "validation_path": "Normalize baseline marker levels and compare cytokine-proxy thresholds.",
+          "falsifier": "Falsified if normalized threshold curves overlap across species contexts.",
+          "novelty": 0.76,
+          "plausibility": 0.62,
+          "testability": 0.78,
+          "confounder_risk": 0.39,
+          "cost": 0.44,
+          "literature_count": 13,
+          "uncertainty_note": "Cross-context normalization is the main risk.",
+          "plan": {
+            "readout": "Normalized downstream threshold by species context",
+            "control": "Shared reference fixture wells",
+            "method": "Cross-species fixture threshold comparison",
+            "success_threshold": "Threshold separation persists after normalization",
+            "failure_threshold": "Threshold curves overlap within fixture confidence bands"
+          }
+        }
+      ],
+      "recovery_hypotheses": [
+        {
+          "key": "immune_pulse_width",
+          "text": "Activation pulse width, not peak amplitude, predicts cytokine-proxy output.",
+          "mechanism_sketch": "Sustained activation carries downstream signal better than peak height.",
+          "expected_readout": "Pulse width outperforms peak amplitude in cytokine-proxy prediction.",
+          "validation_path": "Extract activation pulse width and compare predictor performance.",
+          "falsifier": "Falsified if pulse width does not improve prediction over peak amplitude.",
+          "novelty": 0.87,
+          "plausibility": 0.7,
+          "testability": 0.89,
+          "confounder_risk": 0.27,
+          "cost": 0.23,
+          "literature_count": 5,
+          "uncertainty_note": "Recovery candidate after prior round update.",
+          "plan": {
+            "readout": "Predictive gain of activation pulse width over peak amplitude",
+            "control": "Peak-amplitude-only model",
+            "method": "Time-series feature comparison",
+            "success_threshold": "Pulse-width model improves held-out fit by at least 12 percent",
+            "failure_threshold": "Pulse width adds no predictive gain"
+          }
+        },
+        {
+          "key": "immune_readout_saturation",
+          "text": "Cytokine-proxy saturation masks real variation in high-activation fixture wells.",
+          "mechanism_sketch": "The assay ceiling compresses downstream readout at high activation.",
+          "expected_readout": "Diluted or alternate-range fixture readout restores amplitude separation.",
+          "validation_path": "Compare standard and expanded-range cytokine-proxy readouts.",
+          "falsifier": "Falsified if expanded-range readout remains compressed.",
+          "novelty": 0.71,
+          "plausibility": 0.66,
+          "testability": 0.93,
+          "confounder_risk": 0.21,
+          "cost": 0.26,
+          "literature_count": 3,
+          "uncertainty_note": "Checks measurement saturation before mechanism claims.",
+          "plan": {
+            "readout": "Amplitude separation under expanded readout range",
+            "control": "Standard-range fixture readout",
+            "method": "Readout range sensitivity analysis",
+            "success_threshold": "Expanded range restores separation among high-activation wells",
+            "failure_threshold": "Expanded range remains compressed"
+          }
+        }
+      ]
+    },
+    {
+      "key": "default",
+      "match_terms": [],
+      "evidence": [
+        {
+          "claim": "Fixture default assay D1 contains a measurable early signal and later endpoint.",
+          "source": "fixture-corpus:default:D1",
+          "species": "human",
+          "cell_line": "fixture-default-H",
+          "assay": "default reporter",
+          "dataset": "default-fixture-v1",
+          "confidence": 0.75,
+          "provenance_link": "fixture://default/D1"
+        },
+        {
+          "claim": "Fixture default assay D2 includes a contradictory low-confidence context.",
+          "source": "fixture-corpus:default:D2",
+          "species": "mouse",
+          "cell_line": "fixture-default-M",
+          "assay": "default reporter",
+          "dataset": "default-fixture-v1",
+          "confidence": 0.58,
+          "contradiction": "The low-confidence context weakens generalization.",
+          "provenance_link": "fixture://default/D2"
+        }
+      ],
+      "hypotheses": [
+        {
+          "key": "default_temporal_gate",
+          "text": "A temporal gate links the early fixture signal to the later endpoint.",
+          "mechanism_sketch": "Only early signals above a timing threshold propagate to the endpoint.",
+          "expected_readout": "Endpoint response tracks early-signal timing better than peak amplitude.",
+          "validation_path": "Compare timing and amplitude predictors in the default fixture.",
+          "falsifier": "Falsified if timing adds no predictive value over peak amplitude.",
+          "novelty": 0.78,
+          "plausibility": 0.72,
+          "testability": 0.9,
+          "confounder_risk": 0.25,
+          "cost": 0.25,
+          "literature_count": 14,
+          "uncertainty_note": "Generic fallback fixture candidate.",
+          "plan": {
+            "readout": "Endpoint prediction gain from early-signal timing",
+            "control": "Peak-amplitude-only model",
+            "method": "Fixture predictor comparison",
+            "success_threshold": "Timing improves held-out endpoint prediction by at least 10 percent",
+            "failure_threshold": "Timing adds no predictive gain"
+          }
+        },
+        {
+          "key": "default_context_split",
+          "text": "Context split explains the contradictory default fixture evidence.",
+          "mechanism_sketch": "The contradictory context follows a different response threshold.",
+          "expected_readout": "Separate context-specific thresholds fit better than a pooled threshold.",
+          "validation_path": "Fit pooled versus context-specific threshold models.",
+          "falsifier": "Falsified if pooled and context-specific thresholds perform equally.",
+          "novelty": 0.8,
+          "plausibility": 0.66,
+          "testability": 0.84,
+          "confounder_risk": 0.34,
+          "cost": 0.28,
+          "literature_count": 10,
+          "uncertainty_note": "Tests whether contradiction is structured.",
+          "plan": {
+            "readout": "Context-specific threshold model improvement",
+            "control": "Pooled threshold model",
+            "method": "Threshold model comparison",
+            "success_threshold": "Context-specific model improves fit by at least 12 percent",
+            "failure_threshold": "Pooled model performs within fixture noise"
+          }
+        },
+        {
+          "key": "default_endpoint_noise",
+          "text": "Endpoint measurement noise explains weak fixture generalization.",
+          "mechanism_sketch": "Late endpoint variability hides the early-signal relation.",
+          "expected_readout": "Replicate endpoint aggregation strengthens early-signal association.",
+          "validation_path": "Aggregate replicate endpoints and compare association strength.",
+          "falsifier": "Falsified if replicate aggregation does not improve association.",
+          "novelty": 0.7,
+          "plausibility": 0.75,
+          "testability": 0.86,
+          "confounder_risk": 0.22,
+          "cost": 0.2,
+          "literature_count": 22,
+          "uncertainty_note": "Measurement-noise explanation before mechanistic interpretation.",
+          "plan": {
+            "readout": "Association gain after replicate endpoint aggregation",
+            "control": "Single endpoint measurement per fixture well",
+            "method": "Replicate aggregation analysis",
+            "success_threshold": "Association improves by at least 15 percent after aggregation",
+            "failure_threshold": "Aggregation does not improve association"
+          }
+        },
+        {
+          "key": "default_common_marker",
+          "text": "A common marker alone explains every default fixture output.",
+          "mechanism_sketch": "One broad marker captures all early and endpoint outputs.",
+          "expected_readout": "Single marker removes all structured residuals.",
+          "validation_path": "Fit single-marker model across default fixture outputs.",
+          "falsifier": "Falsified if timing or context residuals remain after marker adjustment.",
+          "novelty": 0.35,
+          "plausibility": 0.88,
+          "testability": 0.47,
+          "confounder_risk": 0.5,
+          "cost": 0.22,
+          "literature_count": 1000,
+          "uncertainty_note": "High literature count intentionally does not drive rank score.",
+          "plan": {
+            "readout": "Residual structure after single-marker model",
+            "control": "Context-aware null model",
+            "method": "Fixture regression analysis",
+            "success_threshold": "Single marker removes all structured residuals",
+            "failure_threshold": "Timing or context residuals remain"
+          }
+        },
+        {
+          "key": "default_secondary_state",
+          "text": "A secondary latent state determines whether early signal reaches endpoint.",
+          "mechanism_sketch": "Early signal is permissive, but a latent state controls endpoint propagation.",
+          "expected_readout": "Latent-state proxy stratifies endpoint response among high early-signal wells.",
+          "validation_path": "Stratify high early-signal wells by latent-state proxy.",
+          "falsifier": "Falsified if latent-state proxy does not stratify endpoint response.",
+          "novelty": 0.83,
+          "plausibility": 0.62,
+          "testability": 0.78,
+          "confounder_risk": 0.37,
+          "cost": 0.41,
+          "literature_count": 8,
+          "uncertainty_note": "Fallback latent-state candidate.",
+          "plan": {
+            "readout": "Endpoint response by latent-state proxy among high early-signal wells",
+            "control": "Randomized latent-state labels",
+            "method": "Stratified fixture analysis",
+            "success_threshold": "Latent-state bins separate endpoint response beyond randomized labels",
+            "failure_threshold": "Latent-state bins overlap within fixture confidence bands"
+          }
+        }
+      ],
+      "recovery_hypotheses": [
+        {
+          "key": "default_sampling_alias",
+          "text": "Sampling cadence aliases a gradual fixture response into an apparent early signal.",
+          "mechanism_sketch": "Sparse sampling creates a false early-signal edge.",
+          "expected_readout": "Higher cadence smooths the apparent early signal.",
+          "validation_path": "Compare original and higher-cadence fixture sampling.",
+          "falsifier": "Falsified if the early signal remains under higher cadence.",
+          "novelty": 0.76,
+          "plausibility": 0.63,
+          "testability": 0.92,
+          "confounder_risk": 0.19,
+          "cost": 0.2,
+          "literature_count": 4,
+          "uncertainty_note": "Recovery candidate for default profile.",
+          "plan": {
+            "readout": "Early-signal shape under higher sampling cadence",
+            "control": "Original cadence replayed from higher-cadence data",
+            "method": "Cadence sensitivity analysis",
+            "success_threshold": "Apparent early signal smooths out at higher cadence",
+            "failure_threshold": "Early signal remains unchanged"
+          }
+        },
+        {
+          "key": "default_subpopulation",
+          "text": "A small fixture subpopulation drives the early signal while the bulk endpoint lags.",
+          "mechanism_sketch": "Minority-state activation creates early signal before bulk endpoint changes.",
+          "expected_readout": "Subpopulation signal appears before bulk endpoint shift.",
+          "validation_path": "Measure subpopulation and bulk readouts in matched fixture wells.",
+          "falsifier": "Falsified if no subpopulation signal precedes the bulk endpoint.",
+          "novelty": 0.84,
+          "plausibility": 0.67,
+          "testability": 0.88,
+          "confounder_risk": 0.26,
+          "cost": 0.27,
+          "literature_count": 6,
+          "uncertainty_note": "Generic closed-loop recovery candidate.",
+          "plan": {
+            "readout": "Subpopulation signal lead time over bulk endpoint",
+            "control": "Bulk-only fixture measurement",
+            "method": "Matched subpopulation and bulk quantification",
+            "success_threshold": "Subpopulation signal leads bulk endpoint by one fixture interval",
+            "failure_threshold": "Subpopulation and bulk shifts are synchronous"
+          }
+        }
+      ]
+    }
+  ]
+}
