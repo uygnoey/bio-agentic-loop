@@ -196,6 +196,10 @@ describe("sortByRankScoreDesc", () => {
 // ---------------------------------------------------------------------------
 
 describe("splitRankedHypotheses", () => {
+  test("uses the documented top-rank limit of exactly three candidates", () => {
+    expect(TOP_RANK_LIMIT).toBe(3);
+  });
+
   test("splits kept vs rejected and orders each group per the contract", () => {
     const input = [
       makeHypothesis({ id: "r-low", rank: null, rank_score: 0.2, reject_reason: "x" }),
@@ -211,6 +215,16 @@ describe("splitRankedHypotheses", () => {
     expect(top.map((h) => h.id)).toEqual(["t1", "t2", "t3"]);
     // rejected: descending by rank_score
     expect(rejected.map((h) => h.id)).toEqual(["r-high", "r-low"]);
+  });
+
+  test("keeps unranked candidates visible as rejected even without a reason", () => {
+    const { top, rejected } = splitRankedHypotheses([
+      makeHypothesis({ id: "top", rank: 1, rank_score: 0.8 }),
+      makeHypothesis({ id: "unranked", rank: null, rank_score: 0.5 }),
+    ]);
+
+    expect(top.map((h) => h.id)).toEqual(["top"]);
+    expect(rejected.map((h) => h.id)).toEqual(["unranked"]);
   });
 
   test("matches the RankedHypotheses structure (top + rejected arrays only)", () => {
