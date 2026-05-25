@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import LoopStep, ObjectiveStatus, RoundStatus, Verdict
 
@@ -16,7 +17,16 @@ def _non_empty(value: str, field_name: str) -> str:
     return cleaned
 
 
+def _uuid_string(value: str) -> str:
+    try:
+        return str(UUID(value))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("must be a UUID string") from exc
+
+
 class ObjectiveCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     question: str
     success_criteria: str
     exclusion_scope: str | None = None
@@ -47,16 +57,21 @@ class ObjectiveCreate(BaseModel):
 
 
 class ApiModel(BaseModel):
-    model_config = ConfigDict(from_attributes=True, use_enum_values=True)
+    model_config = ConfigDict(from_attributes=True, use_enum_values=True, extra="forbid")
 
 
 class RoundSummary(ApiModel):
     id: str
     objective_id: str
-    index: int
+    index: int = Field(ge=1)
     status: RoundStatus
     created_at: datetime
     updated_at: datetime
+
+    @field_validator("id", "objective_id")
+    @classmethod
+    def uuid_fields(cls, value: str) -> str:
+        return _uuid_string(value)
 
 
 class Objective(ApiModel):
@@ -69,6 +84,11 @@ class Objective(ApiModel):
     created_at: datetime
     updated_at: datetime
     rounds: list[RoundSummary]
+
+    @field_validator("id")
+    @classmethod
+    def uuid_fields(cls, value: str) -> str:
+        return _uuid_string(value)
 
 
 class EvidenceEntry(ApiModel):
@@ -87,6 +107,11 @@ class EvidenceEntry(ApiModel):
     created_at: datetime
     updated_at: datetime
 
+    @field_validator("id", "round_id")
+    @classmethod
+    def uuid_fields(cls, value: str) -> str:
+        return _uuid_string(value)
+
 
 class Hypothesis(ApiModel):
     id: str
@@ -102,11 +127,16 @@ class Hypothesis(ApiModel):
     confounder_risk: float = Field(ge=0.0, le=1.0)
     cost: float = Field(ge=0.0, le=1.0)
     rank_score: float
-    rank: int | None
+    rank: int | None = Field(default=None, ge=1, le=3)
     reject_reason: str | None
     uncertainty_note: str | None
     created_at: datetime
     updated_at: datetime
+
+    @field_validator("id", "round_id")
+    @classmethod
+    def uuid_fields(cls, value: str) -> str:
+        return _uuid_string(value)
 
 
 class ValidationPlan(ApiModel):
@@ -120,6 +150,11 @@ class ValidationPlan(ApiModel):
     created_at: datetime
     updated_at: datetime
 
+    @field_validator("id", "hypothesis_id")
+    @classmethod
+    def uuid_fields(cls, value: str) -> str:
+        return _uuid_string(value)
+
 
 class AnalysisResult(ApiModel):
     id: str
@@ -132,11 +167,16 @@ class AnalysisResult(ApiModel):
     created_at: datetime
     updated_at: datetime
 
+    @field_validator("id", "hypothesis_id")
+    @classmethod
+    def uuid_fields(cls, value: str) -> str:
+        return _uuid_string(value)
+
 
 class RoundDetail(ApiModel):
     id: str
     objective_id: str
-    index: int
+    index: int = Field(ge=1)
     status: RoundStatus
     created_at: datetime
     updated_at: datetime
@@ -145,7 +185,26 @@ class RoundDetail(ApiModel):
     plans: list[ValidationPlan]
     analysis: list[AnalysisResult]
 
+    @field_validator("id", "objective_id")
+    @classmethod
+    def uuid_fields(cls, value: str) -> str:
+        return _uuid_string(value)
+
 
 class RankedHypotheses(ApiModel):
     top: list[Hypothesis]
     rejected: list[Hypothesis]
+
+    @model_validator(mode="after")
+    def validate_rank_split(self) -> "RankedHypotheses":
+        for hypothesis in self.top:
+            if hypothesis.rank is None:
+                raise ValueError("top hypotheses require rank")
+            if hypothesis.reject_reason is not None:
+                raise ValueError("top hypotheses must not have reject_reason")
+        for hypothesis in self.rejected:
+            if hypothesis.rank is not None:
+                raise ValueError("rejected hypotheses must not have rank")
+            if not hypothesis.reject_reason or not hypothesis.reject_reason.strip():
+                raise ValueError("rejected hypotheses require reject_reason")
+        return self
