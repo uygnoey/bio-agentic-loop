@@ -1,3 +1,4 @@
+import { LoopConsole } from "@/components/loop-console";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -8,26 +9,28 @@ import {
 } from "@/components/ui/card";
 
 /**
- * Placeholder root route so the App Router builds. The full Objective form,
- * 6-stage rail, Evidence Ledger, ranking board, and Validation/Analysis panel
- * are implemented by the feature work units against `lib/api.ts`.
+ * Root route. Renders the interpretation-boundary banner (kept visible at all
+ * times) followed by the live loop console: objective form + picker, the
+ * 6-stage rail, Evidence Ledger, ranking board, validation/analysis panel, and
+ * the "Run next round" closed-loop control. All data is loaded from the backend
+ * via lib/api.ts inside <LoopConsole>.
  */
 export default function HomePage() {
   return (
-    <main id="main-content" className="container mx-auto max-w-3xl px-6 py-16">
+    <main id="main-content" className="container mx-auto max-w-6xl px-6 py-12">
       <header className="mb-8 space-y-3">
-        <Badge variant="outline">MVP scaffold</Badge>
+        <Badge variant="outline">MVP</Badge>
         <h1 className="text-3xl font-semibold tracking-tight">
           Bio ML Agentic Loop
         </h1>
-        <p className="text-muted-foreground">
+        <p className="max-w-3xl text-muted-foreground">
           Run and observe a closed 6-stage agentic loop for biology research:
           Objective &rarr; Evidence &rarr; Hypothesis &rarr; Critic/Rank &rarr;
           Validation Plan &rarr; Analysis/Update.
         </p>
       </header>
 
-      <Card>
+      <Card className="mb-10">
         <CardHeader>
           <CardTitle className="text-lg">Interpretation boundary</CardTitle>
           <CardDescription>Read this before using the app.</CardDescription>
@@ -41,6 +44,8 @@ export default function HomePage() {
           pathway conclusions.
         </CardContent>
       </Card>
+
+      <LoopConsole />
     </main>
   );
 }
