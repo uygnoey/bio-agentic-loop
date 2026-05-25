@@ -1,0 +1,58 @@
+# Bio ML Agentic Loop — MVP local stack (postgres + backend + frontend).
+# Run:  docker compose up --build
+# Env:  copy .env.example -> .env first (placeholders are fine; no real secrets).
+#
+# Service names / ports match docs/design/architecture.md (§3) and api.md:
+#   postgres :5432   backend :8000   frontend :3000
+# Note: inside the compose network the backend reaches Postgres at host
+# `postgres` (the service name). The root .env.example keeps DATABASE_URL
+# pointed at localhost for host-run backend commands, so this service builds
+# its container DATABASE_URL from POSTGRES_* instead of reusing that host URL.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bioml}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bioml}
+      POSTGRES_DB: ${POSTGRES_DB:-bioml}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bioml} -d ${POSTGRES_DB:-bioml}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bioml}:${POSTGRES_PASSWORD:-bioml}@postgres:5432/${POSTGRES_DB:-bioml}
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:3000}
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8000}
+    environment:
+      # Browser-facing base URL — must be reachable from the user's browser,
+      # i.e. the host-published backend port, not the compose-internal hostname.
+      NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8000}
+    command: bun run start
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
